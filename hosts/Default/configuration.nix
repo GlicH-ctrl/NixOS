@@ -1,4 +1,4 @@
-{ lib, ... }:
+{config, pkgs , lib, ... }:
 let
   vars = import ./variables.nix;
 in
@@ -26,7 +26,7 @@ in
     ../../modules/core/syncthing.nix
     ../../modules/core/system.nix
     ../../modules/core/users.nix
-    # ../../modules/core/flatpak.nix
+    ../../modules/core/flatpak.nix
     # ../../modules/core/virtualisation.nix
     # ../../modules/core/dlna.nix
 
@@ -44,7 +44,7 @@ in
     ../../modules/programs/cli/cava
     # ../../modules/programs/cli/fastfetch
     ../../modules/programs/cli/btop
-    ../../modules/programs/media/discord
+    # ../../modules/programs/media/discord
     ../../modules/programs/media/spicetify
     # ../../modules/programs/media/youtube-music
     # ../../modules/programs/media/thunderbird
@@ -54,4 +54,22 @@ in
     ../../modules/programs/misc/lact # GPU fan, clock and power configuration
   ]
   ++ lib.optional (vars.games == true) ../../modules/core/games.nix;
+
+  # Обязательно
+  services.zapret-discord-youtube = {
+    enable = true;
+    configName = "general(ALT)";
+  };
+  
+  # И включите файрвол (ОБЯЗАТЕЛЬНО для работы zapret):
+  networking.firewall.enable = true;
+  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.allowedUDPPorts = [ 443 ];
+  
+  # И модуль ядра:
+  boot.kernelModules = [ "nfnetlink_queue" ];
+
+    # === Обход бага AppArmor в nixos-unstable ===
+  security.apparmor.enable = lib.mkForce false;      # ← отключаем сам AppArmor
+  security.apparmor.includes = lib.mkForce [];        # ← очищаем список профилей
 }

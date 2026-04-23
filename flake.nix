@@ -5,6 +5,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
     nix-flatpak.url = "github:gmodena/nix-flatpak?ref=latest";
+    zapret-discord-youtube.url = "github:kartavkun/zapret-discord-youtube";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -73,6 +74,7 @@
     {
       self,
       nixpkgs,
+      zapret-discord-youtube,
       ...
     }@inputs:
     let
@@ -89,6 +91,7 @@
           system = forAllSystems (system: system);
           modules = [
             ./hosts/${host}/configuration.nix
+            zapret-discord-youtube.nixosModules.default
           ];
           specialArgs = {
             overlays = import ./overlays { inherit inputs host; };
